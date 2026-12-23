@@ -1225,6 +1225,11 @@ section {
     transform: translateY(0);
 }
 
+.project-card:nth-child(2) .project-image img {
+    object-fit: contain;
+    background: #080808;
+}
+
 .project-link:hover {
     background: rgba(255, 255, 255, 0.15);
 }
