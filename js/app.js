@@ -210,7 +210,7 @@
     showView('reader');
   }
   async function loadPosts() {
-    $('#srcBadge').textContent = 'loading…';
+    $('#srcBadge').textContent = 'not finished yet…';
     $('#srcInfo').textContent = 'Loading local writing files…';
     try {
       const response = await fetch('blogs/blog-metadata.json', {cache:'no-store'});
