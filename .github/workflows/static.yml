@@ -40,3 +40,6 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+      # sed command to replace the placeholder with the actual access key from secrets
+      - name: Inject key
+        run: sed -i "s/YOUR_ACCESS_KEY/${{ secrets.WEB3FORMS_ACCESS_KEY }}/" index.html   

@@ -1,16 +1,82 @@
 <!DOCTYPE html>
-<html lang="en">
+<!--
+  ═══════════════════════════════════════════════════════════════════════════
+  ᗰᗴᕼᗪ 𝖒. — portfolio / v2.2  (parser-safe rebuild)
+  Drop-in replacement for: https://github.com/xM3hD1/xm3hd1.github.io
+
+  v2.2 FIXES  (the "text above the navbar / blank page" bug)
+    • header comment no longer contains any double-hyphen sequence, so it
+      can never terminate early and leak raw text into the body again
+    • reveal animations are gated behind html.js : if JavaScript never runs,
+      every section stays fully visible instead of opacity:0
+    • fallback timer force-reveals anything the IntersectionObserver missed
+    • scroll offsets: html scroll-padding-top + section scroll-margin-top keep
+      every anchor target clear of the fixed top bar
+    • scroll-hint lives inside the hero (positioned ancestor), hidden on mobile
+    • consistent branding glyphs everywhere (logo / hero / footer / titles)
+
+  REPO LAYOUT EXPECTED (all optional, embedded samples are the fallback)
+    index.html                          this file (root)
+    blogs/blog-metadata.json            post index (slug, title, date, tags…)
+    blogs/<slug>.md                     markdown bodies
+    assets/imgs/post/*.{svg,jpg,png}    featured images (any path works)
+
+  AUTOMATION BUILT IN
+    • missing date        → auto-set to today (ISO)
+    • missing read-time   → auto-computed (200 wpm)
+    • missing slug        → derived from title
+    • front-matter fences (dash style or comment style) parsed and merged
+    • the MORE comment marker splits card excerpt from full body
+    • posts under 30 days old get an automatic NEW badge
+    • relative image paths normalized to repo root
+    • Settings ▸ Dev tools: paste a .md, get a ready metadata entry
+      (auto slug / date / read-time / tags / summary)
+    • theme, accent, type scale, motion, cursor and reader prefs
+      persisted in localStorage (default = modern dark)
+
+  RENDERING: marked.js + highlight.js via CDN, with a tiny built-in
+  markdown fallback if the CDNs are unreachable. Zero build step.
+  ═══════════════════════════════════════════════════════════════════════════
+-->
+<html lang="en" data-theme="dark" data-accent="gold" data-fontscale="m" data-motion="full" data-cursor="on"
+  data-rwidth="comfortable" data-rfont="sans">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="referrer" content="strict-origin-when-cross-origin">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <title>ᗰᗴᕼᗪᎥ 𝖒. • Portfolio</title>
-    
-    <link rel="stylesheet" href="css/main.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description"
+    content="ᗰᗴᕼ 𝖒. — research writer, creative developer & designer. Explore research notes, writing and open-source projects.">
+  <title>ᗰᗴᕼᎥ 𝖒. — portfolio</title>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
+  <!-- apply saved prefs before first paint (no flash) + mark js availability -->
+  <script>
+    (function () {
+      try {
+        var d = Object.assign({ theme: 'dark', accent: 'gold', fontscale: 'm', motion: 'full', cursor: 'on', rwidth: 'comfortable', rfont: 'sans' },
+          JSON.parse(localStorage.getItem('xm3hd1.prefs.v1') || '{}'));
+        var r = document.documentElement;
+        for (var k in d) r.setAttribute('data-' + k, d[k]);
+        r.classList.add('js');
+      } catch (e) { document.documentElement.classList.add('js') }
+    })();
+  </script>
+
+  <!-- fonts (fontsource cdn) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/css/space-grotesk@latest/500.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/css/space-grotesk@latest/700.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/css/inter@latest/400.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/css/inter@latest/500.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/css/inter@latest/600.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/css/jetbrains-mono@latest/400.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/css/jetbrains-mono@latest/500.css">
+
+  <!-- markdown + highlighting -->
+  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+  <link rel="stylesheet" href="css/style.css">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
@@ -21,10 +87,10 @@
     <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1,noarchive,nositelinkssearchbox,notranslate,noodp,noydir">
     <meta name="color-scheme" content="dark light">
     <meta name="application-name" content="mehdi portfolio">
-    <meta name="generator" content="FastAPI">
+    <meta name="generator" content="xM3hD1.github.io v2.2">
 
     <!-- # Canonical -->
-    <link rel="canonical" href="https://omniac-5d2e2.containers.snapdeploy.app/">
+    <link rel="canonical" href="https://xm3hd1.github.io/">
 
     <link rel="icon" href="assets/favicon_io/favicon.ico" type="image/x-icon">
     <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon_io/favicon-16x16.png">
@@ -43,10 +109,10 @@
     <meta property="og:type" content="website">
     <meta property="og:title" content="mehdi portfolio">
     <meta property="og:description" content="Portfolio of ᗰᗴᕼᗪᎥ 𝖒., a creative developer and designer crafting digital experiences with precision and creativity. Explore projects, skills, and contact information.">
-    <meta property="og:url" content="https://omniac-5d2e2.containers.snapdeploy.app/">
+    <meta property="og:url" content="https://xm3hd1.github.io/">
     <meta property="og:site_name" content="mehdi portfolio">
-    <meta property="og:image" content="https://omniac-5d2e2.containers.snapdeploy.app/assets/og-image.png">
-    <meta property="og:image:secure_url" content="https://omniac-5d2e2.containers.snapdeploy.app/assets/og-image.png">
+    <meta property="og:image" content="https://xm3hd1.github.io/assets/og-image.png">
+    <meta property="og:image:secure_url" content="https://xm3hd1.github.io/assets/og-image.png">
     <meta property="og:locale" content="en_US">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
@@ -57,9 +123,9 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="mehdi portfolio">
     <meta name="twitter:description" content="Portfolio of ᗰᗴᕼᗪᎥ 𝖒., a creative developer and designer crafting digital experiences with precision and creativity. Explore projects, skills, and contact information.">
-    <meta name="twitter:image" content="https://omniac-5d2e2.containers.snapdeploy.app/assets/prof.png">
-    <meta name="twitter:site" content="@OmniAnalytics">
-    <meta name="twitter:creator" content="@OmniAnalytics">
+    <meta name="twitter:image" content="https://xm3hd1.github.io/assets/prof.png">
+    <meta name="twitter:site" content="@PortfolioMehdi">
+    <meta name="twitter:creator" content="@PortfolioMehdi">
 
     <!-- # Json LD -->
     <script type="application/ld+json">
@@ -70,124 +136,171 @@
             "applicationCategory":"DeveloperApplication",
             "operatingSystem":"Any",
             "description":"Portfolio of ᗰᗴᕼᗪᎥ 𝖒., a creative developer and designer crafting digital experiences with precision and creativity.",
-            "url":"https://omniac-5d2e2.containers.snapdeploy.app/",
-            "image":"https://omniac-5d2e2.containers.snapdeploy.app/assets/prof.png",
-            "logo":"https://omniac-5d2e2.containers.snapdeploy.app/assets/favicon_io/android-chrome-512x512.png",
-            "softwareVersion":"1.0.0"
+            "url":"https://xm3hd1.github.io/",
+            "image":"https://xm3hd1.github.io/assets/prof.png",
+            "logo":"https://xm3hd1.github.io/assets/favicon_io/android-chrome-512x512.png",
+            "softwareVersion":"2.2.0"
         }
     </script>
 </head>
 
 <body>
-    <!-- Custom Cursor -->
-    <div class="cursor"></div>
-    <div class="cursor-follower"></div>
 
-    <!-- Navigation -->
-    <nav class="navbar">
-        <div class="nav-container">
-            <a href="#" class="logo">ᗰᗴᕼᗪᎥ 𝖒.</a>
-            <ul class="nav-links">
-                <li><a href="#home" class="nav-link">Home</a></li>
-                <li><a href="#about" class="nav-link">About</a></li>
-                <li><a href="#work" class="nav-link">Work</a></li>
-                <li><a href="#contact" class="nav-link">Contact</a></li>
-            </ul>
-            <button class="nav-toggle" aria-label="toggle navigation">
-                <span></span>
-                <span></span>
-            </button>
-        </div>
-    </nav>
+  <!-- shared pencil filter + hatch pattern for all sketch art -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <filter id="pencil" x="-8%" y="-8%" width="116%" height="116%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.022 0.045" numOctaves="2" seed="7" result="n" />
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" />
+      </filter>
+      <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <line x1="0" y1="0" x2="0" y2="6" stroke="currentColor" stroke-width="1" opacity=".3" />
+      </pattern>
+    </defs>
+  </svg>
 
-    <!-- Hero Section -->
-    <section id="home" class="hero">
-        <div class="hero-content">
-            <div class="hero-text">
-                <p class="greeting">Hello, I'm</p>
-                <h1 class="name">ᗰᗴᕼᗪᎥ 𝖒.</h1>
-                <h2 class="title">Creative Developer & Designer</h2>
-                <p class="description">Crafting digital experiences with precision and creativity</p>
-                <div class="hero-buttons">
-                    <a href="#work" class="btn btn-primary">View Work</a>
-                    <a href="#contact" class="btn btn-secondary">Get in Touch</a>
-                </div>
-            </div>
-            <div class="hero-image">
-                <div class="image-container">
-                    <img src="assets/prof.png" oncontextmenu="return false;" draggable="false" alt="Profile"
-                        class="profile-img">
-                    <div class="image-overlay"></div>
-                </div>
-            </div>
-        </div>
-        <div class="scroll-indicator">
-            <span>Scroll</span>
-            <div class="scroll-line"></div>
-        </div>
-    </section>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="cursor" aria-hidden="true"></div>
+  <div class="cursor-ring" aria-hidden="true"></div>
+  <div class="progress" id="readProgress" aria-hidden="true"></div>
 
-    <!-- About Section -->
-    <section id="about" class="about">
+  <!-- ═══════════ NAV ═══════════ -->
+  <header class="nav" id="nav">
+    <div class="nav-in">
+      <a class="logo" href="#top" data-nav="home" aria-label="home">ᗰᗴᕼᗪᎥ <span class="dot">.</span></a>
+      <nav class="links" id="navLinks" aria-label="primary">
+        <a class="nlink" href="#top" data-nav="home">home</a>
+        <!-- <a class="nlink" href="#writing" data-nav="writing">writing</a> -->
+        <a class="nlink" href="#about" data-home="#about">about</a>
+        <a class="nlink" href="#work" data-home="#work">work</a>
+        <a class="nlink" href="#contact" data-home="#contact">contact</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="icon-btn" id="btnSettings" aria-label="settings" title="settings">
+          <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="3.2" />
+            <path
+              d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.09a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.09a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1z" />
+          </svg>
+        </button>
+        <button class="icon-btn burger" id="btnBurger" aria-label="menu"><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- ═══════════ VIEW: HOME ═══════════ -->
+    <section class="view" id="view-home">
+
+      <div class="hero">
+        <div class="hero-left">
+          <!-- <p class="mono-label rv">portfolio // v2.2 — rendered live from markdown</p> -->
+          <h1>I'm </h1>
+          <h1 class="rv">ᗰᗴᕼᗪᎥ <span class="dot">𝖒.</span></h1>
+          <h2 class="rv">Research Writer · Creative Developer · Designer</h2>
+          <p class="lead rv">Writing research-led field notes while building useful digital tools,
+            thoughtful interfaces and REST APIs.</p>
+          <div class="hero-cta rv">
+            <button class="btn primary" data-nav="writing">read the writing ↓</button>
+            <a class="btn ghost" href="#work" data-home="#work">view work</a>
+          </div>
+          <ul class="now-strip rv">
+            <li>🔭 working on <b>rPlay</b></li>
+            <li>🌱 learning <b>AI &amp; ML</b></li>
+            <li>👯 collab · <b>windex</b></li>
+            <li>⚡ rust · .lnk survivor</li>
+          </ul>
+        </div>
+        <figure class="hero-right rv">
+          <div class="frame"><img class="sketch" src="assets/prof.png" alt="Graphite self-portrait"></div>
+          <figcaption class="mono-label">graphite on paper — self portrait</figcaption>
+          <span class="float-badge b1">rPlay ▸ in progress</span>
+          <span class="float-badge b2">safesearch ▸ enforced</span>
+        </figure>
+        <div class="scroll-hint mono-label" aria-hidden="true">scroll<i></i></div>
+      </div>
+
+      <!-- ABOUT -->
+      <section id="about">
         <div class="container">
-            <div class="section-header">
-                <span class="section-number">01</span>
-                <h2 class="section-title">About Me</h2>
+          <div class="sec-head rv"><span class="sec-num">01</span>
+            <h2 class="sec-title">About</h2><span class="sec-line"></span>
+          </div>
+          <div class="about-grid">
+            <div class="rv">
+              <p>I'm a research writer, creative developer and designer focused on making complex ideas
+                useful and understandable. My work spans technical writing, software, and visual design.</p>
+              <p>I'm currently building <b>rPlay</b>, exploring <b>AI &amp; machine learning</b>, and
+                collaborating on <b>windex</b>. I write about the ideas and engineering behind the work,
+                alongside building tools and interfaces.</p>
+              <!-- <div class="about-more">
+            <h3>Research, writing &amp; more</h3>
+            <p>Explore my articles, field notes and reading notes. This library is where future research
+              and video features will live, too.</p>
+            <button class="btn ghost small" data-nav="writing">explore the writing library →</button>
+          </div> -->
+              <div class="terminal">
+                <header><i></i><i></i><i></i><span>~/xm3hd1 — zsh</span></header>
+                <pre><span class="prompt">$</span> cat fun_fact.txt
+probably the only person on earth who has debugged
+.lnk indexing in Rust and enforced SafeSearch at a
+network level — for fun. 😄
+<span class="prompt">$</span> <span class="caret"></span></pre>
+              </div>
             </div>
-            <div class="about-content">
-                <div class="about-text">
-                    <p class="lead">I'm a passionate creative developer and designer focused on creating meaningful
-                        digital experiences.</p>
-                    <p>With expertise in modern web technologies and a keen eye for design, I bridge the gap between
-                        aesthetics and functionality. My approach combines technical precision with creative innovation.
-                    </p>
-
-                    <div class="skills">
-                        <h3>Skills & Expertise</h3>
-                        <div class="skill-tags">
-                            <span class="skill-tag">JavaScript</span>
-                            <span class="skill-tag">React</span>
-                            <span class="skill-tag">TypeScript</span>
-                            <span class="skill-tag">Node.js</span>
-                            <span class="skill-tag">UI/UX Design</span>
-                            <span class="skill-tag">Python</span>
-                            <span class="skill-tag">Java & Netbeans</span>
-                            <span class="skill-tag">C# & VBS</span>
-                            <span class="skill-tag">Docker</span>
-                            <span class="skill-tag">Git</span>
-                            <span class="skill-tag">😎 a bit of C, C++ & Rust</span>
-                        </div>
-                    </div>
-                </div>
-                <div class="about-stats">
-                    <div class="stat">
-                        <span class="stat-number" data-target="50">0</span>
-                        <span class="stat-label">Projects Completed</span>
-                    </div>
-                    <div class="stat">
-                        <span class="stat-number" data-target="5">0</span>
-                        <span class="stat-label">Years Experience</span>
-                    </div>
-                    <div class="stat">
-                        <span class="stat-number" data-target="30">0</span>
-                        <span class="stat-label">Happy Clients</span>
-                    </div>
-                </div>
+            <div class="rv">
+              <div class="activity">
+                <p class="mono-label" style="margin-bottom:.8rem">public contribution activity // github</p>
+                <img id="ghChart" alt="github contribution graph" src="https://ghchart.rshah.org/d8a24a/xM3hD1">
+                <p class="github-status" id="ghChartStatus" hidden>Contribution graph unavailable. Use the GitHub
+                  activity link below to view recent activity.</p>
+                <a class="activity-link" href="https://github.com/xM3hD1" target="_blank" rel="noopener noreferrer">view
+                  activity on GitHub →</a>
+              </div>
+              <div class="stats">
+                <div class="stat"><b data-stat="repos">—</b><span>public repos</span></div>
+                <div class="stat"><b data-stat="stars">—</b><span>repo stars</span></div>
+                <div class="stat"><b data-stat="followers">—</b><span>followers</span></div>
+              </div>
+              <p class="github-status" id="githubStatus" role="status" aria-live="polite">Loading live GitHub profile
+                data…</p>
             </div>
+          </div>
+          <div class="marquee rv" aria-hidden="true">
+            <div class="marquee-track" id="marqueeTrack">
+              <span>javascript</span><span>react</span><span>typescript</span><span>node.js</span><span>python</span>
+              <span>api design</span><span>docker</span><span>git</span><span>c# · vbs</span><span>java</span>
+              <span>c / c++ / rust</span><span>branding &amp; graphic design</span>
+            </div>
+          </div>
         </div>
-    </section>
+      </section>
 
-    <!-- Work Section -->
+      <!-- WORK -->
+      <!-- <section id="work">
+        <div class="container">
+          <div class="sec-head rv"><span class="sec-num">02</span>
+            <h2 class="sec-title">Selected Work</h2><span class="sec-line"></span>
+          </div>
+          <p class="muted work-intro">Recent public repositories from my GitHub profile, with descriptions, languages
+            and stars kept up to date.</p>
+          <div class="work-grid" id="projectGrid" aria-live="polite">
+            <p class="github-status">Loading public repositories…</p>
+          </div>
+        </div>
+      </section> -->
+
+      <!-- Work Section -->
     <section id="work" class="work">
         <div class="container">
             <div class="section-header">
                 <span class="section-number">02</span>
-                <h2 class="section-title">Selected Work</h2>
+                <h2 class="sec-title">Selected Work</h2><span class="sec-line"></span>
             </div>
             <div class="projects-grid">
                 <article class="project-card">
                     <div class="project-image">
-                        <img src="assets/projs/project1.png" oncontextmenu="return false;" draggable="false" alt="Project 1">
+                        <img src="assets/projs/project1.png" oncontextmenu="return false;" draggable="false" alt="Omniac API"  width="960" height="540" draggable="false">
                         <div class="project-overlay">
                             <a href="https://omniac-5d2e2.containers.snapdeploy.app/" target="_blank" rel="noopener noreferrer" class="project-link">View Project →</a>
                         </div>
@@ -275,62 +388,347 @@
         </div>
     </section>
 
-    <!-- Contact Section -->
-    <section id="contact" class="contact">
+      <!-- CONTACT -->
+      <section id="contact">
         <div class="container">
-            <div class="section-header">
-                <span class="section-number">03</span>
-                <h2 class="section-title">Get In Touch</h2>
+          <div class="sec-head rv"><span class="sec-num">03</span>
+            <h2 class="sec-title">Get In Touch</h2><span class="sec-line"></span>
+          </div>
+          <div class="contact-grid">
+            <div class="rv">
+              <p class="muted">Have a research, writing, design or development project in mind? Send me a note and let's
+                talk.</p>
+              <div class="contact-links">
+                <a class="clink" href="mailto:mehdimosman1@gmail.com"><span class="k">email</span><span
+                    class="v">mehdimosman1@gmail.com</span></a>
+                <a class="clink" href="https://github.com/xM3hD1" target="_blank" rel="noopener"><span
+                    class="k">github</span><span class="v">@xM3hD1</span></a>
+                <!-- <a class="clink" href="https://linkedin.com/in/xM3hD1" target="_blank" rel="noopener"><span
+                    class="k">linkedin</span><span class="v">/in/xM3hD1</span></a> -->
+              </div>
             </div>
-            <div class="contact-content">
-                <div class="contact-info">
-                    <p class="contact-text">I'm currently available for freelance projects and full-time opportunities.
-                        If you have a project that needs some creative touch, let's talk.</p>
-                    <div class="contact-links">
-                        <a href="mailto:mehdimosman1@gmail.com" class="contact-link">
-                            <span class="link-label">Email</span>
-                            <span class="link-value">hello@xM3hD1.dev</span> 
-                             <!-- <span class="link-value">NOT YET</span> -->
-                            </a>
-                            <a href="https://github.com/xM3hD1" class="contact-link">
-                                <span class="link-label">GitHub</span>
-                                <span class="link-value">@xM3hD1</span>
-                            </a>
-                            <a href="#" class="contact-link">
-                                <span class="link-label">LinkedIn</span>
-                                <span class="link-value">/in/xM3hD1</span>
-                                <!-- <span class="link-value">NOT YET</span> -->
-                        </a>
-                    </div>
-                </div>
-                <form class="contact-form" id="contactForm">
-                    <div class="form-group">
-                        <input type="text" id="name" name="name" required>
-                        <label for="name">Your Name</label>
-                    </div>
-                    <div class="form-group">
-                        <input type="email" id="email" name="email" required>
-                        <label for="email">Your Email</label>
-                    </div>
-                    <div class="form-group">
-                        <textarea id="message" name="message" rows="5" required></textarea>
-                        <label for="message">Your Message</label>
-                    </div>
-                    <button type="submit" class="btn btn-primary">Send Message</button>
-                </form>
-            </div>
+            <!-- OLD CONTACT FORM (disabled because mailto: is unreliable) 
+            <form class="form rv" id="contactForm">
+              <div class="fgroup"><input id="cfName" name="name" autocomplete="name" placeholder=" " required><label for="cfName">your name</label></div>
+              <div class="fgroup"><input id="cfMail" name="email" type="email" autocomplete="email" placeholder=" " required><label for="cfMail">your email</label></div>
+              <div class="fgroup"><textarea id="cfMsg" name="message" rows="5" placeholder=" " required></textarea><label for="cfMsg">your message</label></div>
+              <button class="btn primary" type="submit">open email app →</button>
+              <p class="form-note">Your email app will open with the message ready to send.</p>
+            </form> -->
+            <form class="form rv" id="contactForm" action="https://api.web3forms.com/submit" method="POST">
+              <input type="hidden" name="access_key" value="eaba4191-3504-4028-9f11-4d543f2e6e97">
+              <input type="hidden" name="subject" value="New message from portfolio site">
+              <input type="hidden" name="from_name" value="Portfolio Contact">
+
+              <div class="fgroup"><input id="cfName" name="name" autocomplete="name" placeholder=" " required><label
+                  for="cfName">your name</label></div>
+              <div class="fgroup"><input id="cfMail" name="email" type="email" autocomplete="email" placeholder=" "
+                  required><label for="cfMail">your email</label></div>
+              <div class="fgroup"><textarea id="cfMsg" name="message" rows="5" placeholder=" "
+                  required></textarea><label for="cfMsg">your message</label></div>
+              <button class="btn primary" type="submit">send message →</button>
+              <p class="form-note">Your message will be sent directly to my inbox.</p>
+            </form>
+          </div>
         </div>
+      </section>
     </section>
 
-    <!-- Footer -->
-    <footer class="footer">
-        <div class="container">
-            <p class="footer-text">Designed & Built by ᗰᗴᕼᗪᎥ 𝖒.</p>
-            <p class="footer-copy">© 2026 All rights reserved.</p>
+    <!-- ═══════════ VIEW: WRITING ═══════════ -->
+    <section class="view" id="view-writing" hidden>
+      <div class="container writing-head">
+        <p class="mono-label rv">04 // writing</p>
+        <h2 class="rv">Posts, papers &amp; books</h2>
+        <p class="muted rv">Rendered client-side from markdown in <code>blogs/</code>.
+          Dates, read-time, slugs &amp; excerpts are auto-computed. <span class="badge" id="srcBadge">…</span></p>
+        <div class="toolbar">
+          <div class="tabs" id="typeTabs" role="tablist"></div>
+          <div class="search">
+            <svg viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+            <input id="searchInput" type="search" placeholder="search titles, tags…" aria-label="search posts">
+          </div>
         </div>
-    </footer>
+        <div class="chips" id="tagChips"></div>
+      </div>
+      <div class="container">
+        <div class="pgrid" id="postGrid"></div>
+        <p class="empty" id="emptyMsg" hidden>nothing matches — clear the filters? ⌫</p>
+      </div>
+    </section>
 
-    <script src="js/main.js"></script>
+    <!-- ═══════════ VIEW: READER ═══════════ -->
+    <section class="view" id="view-reader" hidden>
+      <div class="container reader-top">
+        <button class="btn ghost small" id="btnBack">← back to writing</button>
+        <div class="mono-label" id="rMeta"></div>
+      </div>
+      <div class="container reader-wrap">
+        <aside class="toc" id="tocAside" hidden>
+          <p class="mono-label">on this page</p>
+          <ul id="tocList"></ul>
+        </aside>
+        <div>
+          <div class="rhead">
+            <h1 id="rTitle"></h1>
+            <div class="rtags" id="rTags"></div>
+          </div>
+          <article class="prose" id="rBody"></article>
+          <nav class="post-nav" id="postNav"></nav>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-in">
+      <p class="sig">ᗰᗴᕼᗪᎥ <span class="dot">𝖒.</span> <span class="mono-label">— designed &amp; built by hand</span>
+      </p>
+      <p class="mono-label">markdown → html · no build step · © <span id="footerYear"></span></p>
+    </div>
+  </footer>
+
+  <!-- ═══════════ SETTINGS DRAWER ═══════════ -->
+  <div class="scrim" id="scrim"></div>
+  <aside class="drawer" id="drawer" aria-label="settings">
+    <div class="drawer-head">
+      <h3 class="mono-label">⚙ settings</h3>
+      <button class="icon-btn" id="btnCloseDrawer" aria-label="close settings">
+        <svg viewBox="0 0 24 24">
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+    <div class="drawer-body">
+      <section class="set-group">
+        <p class="set-title mono-label">theme</p>
+        <div class="seg">
+          <button class="seg-btn" data-pref="theme" data-val="dark">dark</button>
+          <button class="seg-btn" data-pref="theme" data-val="paper">paper</button>
+          <button class="seg-btn" data-pref="theme" data-val="oled">oled</button>
+        </div>
+        <p class="set-hint">default is <b>dark</b>. “paper” mirrors the original graphite-on-cream sketch.</p>
+      </section>
+      <section class="set-group">
+        <p class="set-title mono-label">accent</p>
+        <div class="swatches">
+          <button class="swatch" data-pref="accent" data-val="gold" style="--sw:#d8a24a" aria-label="gold"></button>
+          <button class="swatch" data-pref="accent" data-val="cyan" style="--sw:#4cc9f0" aria-label="cyan"></button>
+          <button class="swatch" data-pref="accent" data-val="violet" style="--sw:#8b7cf6" aria-label="violet"></button>
+          <button class="swatch" data-pref="accent" data-val="green" style="--sw:#58c98b" aria-label="green"></button>
+          <button class="swatch" data-pref="accent" data-val="rose" style="--sw:#e56b8c" aria-label="rose"></button>
+        </div>
+      </section>
+      <section class="set-group">
+        <p class="set-title mono-label">type scale</p>
+        <div class="seg">
+          <button class="seg-btn" data-pref="fontscale" data-val="s">s</button>
+          <button class="seg-btn" data-pref="fontscale" data-val="m">m</button>
+          <button class="seg-btn" data-pref="fontscale" data-val="l">l</button>
+        </div>
+      </section>
+      <section class="set-group">
+        <p class="set-title mono-label">motion</p>
+        <div class="seg">
+          <button class="seg-btn" data-pref="motion" data-val="full">full</button>
+          <button class="seg-btn" data-pref="motion" data-val="reduced">reduced</button>
+        </div>
+      </section>
+      <section class="set-group">
+        <p class="set-title mono-label">custom cursor</p>
+        <div class="seg">
+          <button class="seg-btn" data-pref="cursor" data-val="on">on</button>
+          <button class="seg-btn" data-pref="cursor" data-val="off">off</button>
+        </div>
+      </section>
+      <section class="set-group">
+        <p class="set-title mono-label">reader width</p>
+        <div class="seg">
+          <button class="seg-btn" data-pref="rwidth" data-val="comfortable">comfortable</button>
+          <button class="seg-btn" data-pref="rwidth" data-val="wide">wide</button>
+        </div>
+      </section>
+      <section class="set-group">
+        <p class="set-title mono-label">reader font</p>
+        <div class="seg">
+          <button class="seg-btn" data-pref="rfont" data-val="sans">sans</button>
+          <button class="seg-btn" data-pref="rfont" data-val="serif">serif</button>
+        </div>
+      </section>
+      <!-- <section class="set-group">
+      <p class="set-title mono-label">content source</p>
+      <p class="set-hint" id="srcInfo">…</p>
+      <button class="btn ghost small" id="reloadPosts">↻ reload markdown</button>
+    </section>
+    <section class="set-group">
+      <p class="set-title mono-label">dev tools — metadata generator</p>
+      <p class="set-hint">Paste a <code>.md</code> file → get a ready <code>blog-metadata.json</code> entry.
+         Slug, date (defaults to <b>today</b>), read-time, tags &amp; summary are auto-filled.</p>
+      <textarea id="genInput" rows="7" placeholder="# My New Post&#10;&#10;first paragraph becomes the summary…"></textarea>
+      <div class="gen-row">
+        <button class="btn ghost small" id="genBtn">generate entry</button>
+        <button class="btn ghost small" id="genCopy">copy json</button>
+      </div>
+      <pre class="gen-out" id="genOut" hidden></pre>
+    </section> -->
+      <button class="btn danger small" id="resetPrefs">reset to defaults</button>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <!-- ═══════════ EMBEDDED FALLBACK METADATA (used when blogs/ is unavailable) ═══════════ -->
+  <script type="application/json" id="embeddedMeta">
+[
+  {
+    "slug": "css-grid-guide",
+    "title": "A Practical Mental Model for CSS Grid",
+    "date": "2026-09-26",
+    "tags": ["css", "layout", "frontend"],
+    "summary": "Think of Grid as a two-dimensional track system, then build layouts that stay understandable as content changes.",
+    "category": "Frontend",
+    "type": "blog"
+  },
+  {
+    "slug": "resilient-ui-preferences",
+    "title": "Persisting UI Preferences Without Getting in the Way",
+    "date": "2026-09-26",
+    "tags": ["javascript", "accessibility", "ui"],
+    "summary": "A small pattern for loading saved appearance settings early, validating them, and keeping a usable fallback.",
+    "category": "Engineering",
+    "type": "blog"
+  },
+  {
+    "slug": "rust-learning-notes",
+    "title": "Rust Notes: Ownership as a Design Tool",
+    "date": "2026-09-26",
+    "tags": ["rust", "systems", "learning"],
+    "summary": "Use ownership and borrowing to make resource lifetimes explicit before reaching for shared mutable state.",
+    "category": "Field Notes",
+    "type": "notes"
+  }
+]
+</script>
+
+  <!-- ═══════════ EMBEDDED FALLBACK MARKDOWN BODIES (raw text, safe here) ═══════════ -->
+  <script type="text/markdown" id="md-css-grid-guide">
+# A Practical Mental Model for CSS Grid
+
+CSS Grid is easiest to reason about when you stop treating it as a bag of alignment tricks. It defines tracks in two dimensions, then gives items rules for occupying those tracks. That makes it a good fit for page regions, galleries, and any layout where rows and columns need to relate to one another.
+
+## Start with the tracks
+
+```css
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr);
+  gap: 1.5rem;
+}
+```
+
+`minmax(0, 2fr)` is useful when a long title, code sample, or unbroken string might otherwise force a track wider than its share. The zero minimum gives the track permission to shrink; the `fr` value distributes the remaining space. The second track keeps a useful minimum while still sharing extra room.
+
+## Let repeated content choose its columns
+
+For cards, the number of columns often should follow the available width rather than a device breakpoint:
+
+```css
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 1rem;
+}
+```
+
+Each card gets a sensible minimum, and the grid fits as many tracks as it can. When the container narrows, tracks wrap without a separate mobile-only column rule. The inner `min(100%, 17rem)` also prevents the minimum track size from overflowing a very narrow container.
+
+## Use explicit placement sparingly
+
+Named areas can make a composed page easier to scan:
+
+```css
+.page {
+  display: grid;
+  grid-template-areas: "header header" "main aside";
+  grid-template-columns: minmax(0, 1fr) 18rem;
+  gap: 1.5rem;
+}
+```
+
+The markup can then assign `grid-area: header`, `main`, or `aside`. For repeated cards, implicit placement is usually simpler. A useful rule is to name the larger regions and let collections flow.
+
+Grid is not a replacement for every layout tool. Flexbox remains excellent for one-dimensional groups such as navigation links or button rows. Choose the model that describes the relationship: tracks for two-dimensional structure, flexible flow for a single axis.
+</script>
+
+  <script type="text/markdown" id="md-resilient-ui-preferences">
+# Persisting UI Preferences Without Getting in the Way
+
+Theme and reading preferences are small details with a surprisingly large effect on how a site feels. A good implementation remembers a choice, applies it before the page becomes visible, and still works when storage is unavailable.
+
+## Apply appearance before the first paint
+
+If the theme is set only after the main application script runs, visitors can see a flash of the default colors. A tiny head script can read a saved preference and put it on the root element before styles are applied:
+
+```html
+const saved = JSON.parse(localStorage.getItem("site.prefs") || "{}");
+document.documentElement.dataset.theme = saved.theme === "paper" ? "paper" : "dark";
+```
+
+The stored value is input, even when it came from this same site. Accept known options rather than copying arbitrary values into the document. Storage access can also throw in restricted browsing contexts, so the default must remain a complete, usable state.
+
+## Keep the source of truth small
+
+Use one preference object in the application and update both the document and storage through one function. That avoids a theme button changing the page while leaving the saved state stale. It also makes a reset action straightforward: apply the defaults through the same function rather than duplicating its side effects.
+
+For segmented settings, expose the selected state to assistive technology with `aria-pressed` or a radio-group pattern. A visual highlight alone does not tell a screen reader which option is active. Keyboard focus should remain visible in every theme, and reduced-motion settings should affect transitions as well as scroll behavior.
+
+## Treat custom effects as optional
+
+Decorative behavior should have an easy off switch and a sensible fallback. A custom pointer, for example, should never hide the system pointer on touch screens or when the custom effect is disabled. If the setting is stored, changing it should take effect immediately and should survive a reload; if storage fails, the control should still work for the current page.
+
+The pattern is simple: validate, apply, persist when possible, and let the browser's built-in behavior remain the fallback.
+</script>
+
+  <script type="text/markdown" id="md-rust-learning-notes">
+# Rust Notes: Ownership as a Design Tool
+
+Ownership is often introduced as a collection of rules to memorize. It becomes more useful when treated as a way to describe a program's resource lifetimes. The compiler asks who owns a value, how long references may be used, and whether mutation is exclusive. Those questions can expose unclear responsibilities in the design before the program runs.
+
+## Begin with one clear owner
+
+A `String` owns its allocated text. Passing it by value transfers that ownership:
+
+```rust
+fn word_count(text: String) -> usize {
+    text.split_whitespace().count()
+}
+```
+
+After `word_count(message)`, the caller cannot use `message` because the function took it. If the function only needs to inspect the text, a borrowed parameter better communicates that contract:
+
+```rust
+fn word_count(text: &str) -> usize {
+    text.split_whitespace().count()
+}
+```
+
+Now a `String` can be passed as `&message`, and ownership stays with the caller. The function promises not to keep the borrowed text after the call unless its type and lifetime say otherwise.
+
+## Borrowing makes mutation explicit
+
+Rust permits many shared immutable references or one mutable reference at a time. That restriction helps prevent two parts of a program from silently changing the same data while another part reads it. When a borrow-checker error appears, first look for overlapping responsibilities: can a value be computed before the mutation, can a borrow be scoped more narrowly, or should one function own the update?
+
+Cloning can be the right answer, especially for small values or when independent ownership is genuinely needed. It is less helpful as a reflexive way to silence a compiler message. The cost and meaning of a clone should be visible in the design.
+
+## Use compiler feedback as a design check
+
+The borrow checker does not replace tests. It does guarantee important properties around references and mutation that would otherwise need careful runtime discipline. Keep tests for behavior, and use the type system to make invalid ownership relationships difficult to express. Over time, the compiler messages become less like obstacles and more like questions about where responsibility belongs.
+```
+</script>
+
+  <script src="js/app.js" defer></script>
 </body>
 
 </html>
